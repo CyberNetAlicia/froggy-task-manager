@@ -1,0 +1,195 @@
+import tkinter as tk
+from tkinter import messagebox
+
+
+def add_task(event=None):
+    task = task_entry.get().strip()
+    if task:
+        task_listbox.insert(tk.END, f"  🌱 {task}")
+        task_entry.delete(0, tk.END)
+        status_label.config(text=f"Added: {task}", fg="#1B5E20")
+        update_task_count()
+    else:
+        status_label.config(text="🐸 Ribbit! Please type a task first!", fg="#D32F2F")
+
+
+def delete_task():
+    selected_task_index = task_listbox.curselection()
+    if selected_task_index:
+        task_listbox.delete(selected_task_index[0])
+        status_label.config(text="Task cleared from the pond! 🐸", fg="#1B5E20")
+        update_task_count()
+    else:
+        status_label.config(text="🐸 Ribbit! Choose a task to clear!", fg="#D32F2F")
+
+
+def toggle_task_done(event=None):
+    selected = task_listbox.curselection()
+    if not selected:
+        return
+
+    index = selected[0]
+    text = task_listbox.get(index)
+
+    if text.strip().startswith("✅"):
+        new_text = text.replace("✅ ", "  ", 1)
+        task_listbox.delete(index)
+        task_listbox.insert(index, new_text)
+        status_label.config(text="Task marked undone. Keep hoppin'!", fg="#1B5E20")
+    else:
+        new_text = text.replace("  🌱", "✅ 🌱", 1)
+        task_listbox.delete(index)
+        task_listbox.insert(index, new_text)
+        status_label.config(text="Great job! Task completed. 🐸", fg="#1B5E20")
+
+    task_listbox.selection_set(index)
+
+
+def clear_all_tasks():
+    if task_listbox.size() > 0:
+        task_listbox.delete(0, tk.END)
+        status_label.config(text="All lily pads cleared! 🌿", fg="#1B5E20")
+        update_task_count()
+    else:
+        status_label.config(text="The pond is already empty! 🐸", fg="#D32F2F")
+
+
+def update_task_count():
+    count = task_listbox.size()
+    task_count_label.config(text=f"Tasks in the pond: {count}")
+
+
+def on_button_hover(widget, hover_color):
+    widget.config(bg=hover_color)
+
+
+def on_button_leave(widget, default_color):
+    widget.config(bg=default_color)
+
+
+# 1. Main Window Setup (Froggy & Green Apple Theme)
+root = tk.Tk()
+root.title("🐸 Lilypad Tasks 🐸")
+root.geometry("500x620")
+root.configure(bg="#E8F5E9")  # Soft matcha/cream green background
+
+# 2. Cute Froggy Header Label
+title_label = tk.Label(
+    root,
+    text="🐸 MY FROGGY TO-DO LIST 🍏",
+    font=("Comic Sans MS", 18, "bold"),
+    fg="#4CAF50",
+    bg="#E8F5E9"
+)
+title_label.pack(pady=20)
+
+# 3. Input Frame (For layout spacing)
+input_frame = tk.Frame(root, bg="#E8F5E9")
+input_frame.pack(pady=10)
+
+# 4. Cozy Text Input Box
+task_entry = tk.Entry(
+    input_frame,
+    width=24,
+    font=("Comic Sans MS", 12),
+    bg="#FFFFFF",
+    fg="#2E7D32",
+    insertbackground="#4CAF50",
+    bd=2,
+    relief="groove"
+)
+task_entry.pack(side=tk.LEFT, padx=8, ipady=6)
+task_entry.focus()
+
+# 5. Soft Green "Add" Button
+add_button = tk.Button(
+    input_frame,
+    text="Sprout 🌱",
+    font=("Comic Sans MS", 11, "bold"),
+    bg="#A5D6A7",
+    fg="#FFFFFF",
+    activebackground="#81C784",
+    bd=0,
+    command=add_task,
+    width=9
+)
+add_button.pack(side=tk.LEFT, padx=5)
+add_button.bind("<Enter>", lambda e: on_button_hover(add_button, "#81C784"))
+add_button.bind("<Leave>", lambda e: on_button_leave(add_button, "#A5D6A7"))
+
+# 6. Aesthetic Task Listbox
+task_listbox = tk.Listbox(
+    root,
+    width=40,
+    height=14,
+    font=("Comic Sans MS", 12),
+    bg="#FFFFFF",
+    fg="#2E7D32",
+    selectbackground="#C8E6C9",
+    selectforeground="#1B5E20",
+    bd=2,
+    relief="groove",
+    highlightthickness=0
+)
+task_listbox.pack(pady=15)
+task_listbox.bind("<Double-Button-1>", toggle_task_done)
+
+# 7. Status and task count labels
+status_label = tk.Label(
+    root,
+    text="Type a task and click Sprout!",
+    font=("Comic Sans MS", 11),
+    fg="#388E3C",
+    bg="#E8F5E9"
+)
+status_label.pack(pady=(0, 5))
+
+task_count_label = tk.Label(
+    root,
+    text="Tasks in the pond: 0",
+    font=("Comic Sans MS", 10, "italic"),
+    fg="#4A6F32",
+    bg="#E8F5E9"
+)
+task_count_label.pack()
+
+# 8. Button Frame for actions
+action_frame = tk.Frame(root, bg="#E8F5E9")
+action_frame.pack(pady=15)
+
+# 9. Froggy "Delete" Button
+delete_button = tk.Button(
+    action_frame,
+    text="Clear Leaf 🍃",
+    font=("Comic Sans MS", 11, "bold"),
+    bg="#81C784",
+    fg="#FFFFFF",
+    activebackground="#4CAF50",
+    bd=0,
+    command=delete_task,
+    padx=20,
+    pady=10
+)
+delete_button.pack(side=tk.LEFT, padx=10)
+delete_button.bind("<Enter>", lambda e: on_button_hover(delete_button, "#66BB6A"))
+delete_button.bind("<Leave>", lambda e: on_button_leave(delete_button, "#81C784"))
+
+clear_button = tk.Button(
+    action_frame,
+    text="Drain Pond 🧽",
+    font=("Comic Sans MS", 11, "bold"),
+    bg="#4CAF50",
+    fg="#FFFFFF",
+    activebackground="#388E3C",
+    bd=0,
+    command=clear_all_tasks,
+    padx=20,
+    pady=10
+)
+clear_button.pack(side=tk.LEFT, padx=10)
+clear_button.bind("<Enter>", lambda e: on_button_hover(clear_button, "#66BB6A"))
+clear_button.bind("<Leave>", lambda e: on_button_leave(clear_button, "#4CAF50"))
+
+root.bind("<Return>", add_task)
+
+root.mainloop() 
